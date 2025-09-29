@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Contact — Task 2</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="page">
+    <section class="contact-section animate">
+      <div class="container">
+        <header class="contact-header">
+          <h1>Contact Us</h1>
+          <p class="lead">Have a question? Send us a message and we'll get back to you within 48 hours.</p>
+        </header>
+
+        <form id="contactForm" class="contact-form" novalidate>
+          <div class="form-row two-cols">
+            <div class="field">
+              <label for="fullname">Full Name</label>
+              <input id="fullname" name="fullname" type="text" required minlength="2" placeholder="Your full name" />
+              <small class="error" id="fullname-error" aria-live="polite"></small>
+            </div>
+
+            <div class="field">
+              <label for="email">Email Address</label>
+              <input id="email" name="email" type="email" required placeholder="you@example.com" />
+              <small class="error" id="email-error" aria-live="polite"></small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="subject">Subject</label>
+              <input id="subject" name="subject" type="text" placeholder="What is this about?" required minlength="3" />
+              <small class="error" id="subject-error" aria-live="polite"></small>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="message">Message</label>
+              <textarea id="message" name="message" rows="6" required minlength="10" placeholder="Write your message..."></textarea>
+              <small class="error" id="message-error" aria-live="polite"></small>
+            </div>
+          </div>
+
+          <div class="form-row actions">
+            <button type="submit" id="submitBtn" class="btn">Send Message</button>
+            <div id="formMessage" class="form-message" role="status" aria-live="polite"></div>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

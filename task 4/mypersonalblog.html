@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Personal Blog — Home</title>
+  <meta name="description" content="A clean, responsive personal blog homepage with search, category filter, cards and pagination." />
+  <style>
+    :root{
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --radius: 12px;
+      --gap: 18px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:#0f172a;line-height:1.45}
+
+    header.site-header{
+      display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:20px 24px;background:linear-gradient(90deg,rgba(37,99,235,0.06),rgba(99,102,241,0.03));backdrop-filter: blur(4px);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#7c3aed,#06b6d4);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    h1{font-size:20px;margin:0}
+
+    .controls{margin-left:auto;display:flex;gap:12px;align-items:center}
+    #searchInput{padding:10px 12px;border-radius:10px;border:1px solid rgba(15,23,42,0.06);min-width:200px}
+    .category-bar{display:flex;flex-wrap:wrap;gap:8px;padding:12px 24px}
+    .category-bar button{background:transparent;border:1px solid rgba(15,23,42,0.06);padding:8px 12px;border-radius:999px;cursor:pointer}
+    .category-bar button.active{background:var(--accent);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(37,99,235,0.12)}
+
+    main{max-width:1100px;margin:14px auto;padding:6px 18px 48px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+
+    .post-card{background:var(--card);border-radius:var(--radius);box-shadow:0 6px 20px rgba(12,17,43,0.06);overflow:hidden;transform:translateY(12px);opacity:0;transition:all .45s cubic-bezier(.2,.9,.2,1)}
+    .post-card.reveal{transform:none;opacity:1}
+    .post-image{width:100%;height:180px;object-fit:cover;display:block}
+    .post-body{padding:14px}
+    .post-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .badge{font-size:12px;padding:6px 8px;border-radius:999px;border:1px solid rgba(15,23,42,0.06)}
+    .post-title{font-size:16px;margin:6px 0 8px}
+    .post-excerpt{color:var(--muted);font-size:14px;margin:0}
+    .post-footer{display:flex;align-items:center;gap:12px;margin-top:12px}
+    .read-more{margin-left:auto;padding:8px 12px;border-radius:8px;border:none;background:transparent;color:var(--accent);cursor:pointer}
+
+    .pagination{display:flex;gap:8px;justify-content:center;margin-top:20px}
+    .page-btn{padding:8px 12px;border-radius:8px;border:1px solid rgba(12,17,43,0.06);background:#fff;cursor:pointer}
+    .page-btn.active{background:var(--accent);color:#fff;border:none}
+
+    .empty-msg{padding:40px;border-radius:10px;text-align:center;background:linear-gradient(180deg,#fff,#fbfbff)}
+
+    footer{max-width:1100px;margin:20px auto 80px;text-align:center;color:var(--muted)}
+
+    /* Responsive */
+    @media (max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width:640px){
+      header.site-header{padding:12px}
+      .grid{grid-template-columns:1fr}
+      .controls{width:100%;margin-top:8px}
+      #searchInput{min-width:0;width:100%}
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <div class="logo">PB</div>
+      <div>
+        <h1>My Personal Blog</h1>
+        <div style="font-size:12px;color:var(--muted)">Welcome <br> To view <br> Thoughts, travel, and experiments</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <input id="searchInput" type="search" placeholder="Search posts by title..." aria-label="Search posts" />
+    </div>
+  </header>
+
+  <div class="category-bar" id="categoryFilters" aria-label="Category filters">
+  </div>
+
+  <main>
+    <section id="postsGrid" class="grid" aria-live="polite">
+    </section>
+
+    <div id="pagination" class="pagination" aria-label="Pagination controls"></div>
+
+    <div id="noResults" class="empty-msg" style="display:none">No posts match your search or filter.</div>
+  </main>
+
+  <footer>
+    © <span id="year"></span> Personal Blog • Built with plain HTML, CSS & JavaScript
+  </footer>
+
+  <script>
+    const posts = [
+      {id:1,title:'Understanding Modular JavaScript',category:'Tech',date:'2025-09-01',excerpt:'A gentle guide to breaking your JS into manageable modules.',image:'https://picsum.photos/seed/1/600/400'},
+      {id:2,title:'Backpacking the Usambara Mountains',category:'Travel',date:'2025-07-21',excerpt:'A scenic hike in Tanzania with tips for planning and gear.',image:'https://picsum.photos/seed/2/600/400'},
+      {id:3,title:'5 Quick Healthy Breakfasts',category:'Food',date:'2025-08-08',excerpt:'Simple recipes you can make in under 10 minutes.',image:'https://picsum.photos/seed/3/600/400'},
+      {id:4,title:'Tailwind vs Utility CSS: My Thoughts',category:'Tech',date:'2025-06-12',excerpt:'Is utility-first CSS the future of fast UI building?',image:'https://picsum.photos/seed/4/600/400'},
+      {id:5,title:'A Weekend Guide to Zanzibar',category:'Travel',date:'2025-05-04',excerpt:'Where to eat, swim, and unwind on a short trip.',image:'https://picsum.photos/seed/5/600/400'},
+      {id:6,title:'How to Brew Ethiopian Coffee at Home',category:'Food',date:'2025-04-11',excerpt:'Step-by-step method for a delicious cup every morning.',image:'https://picsum.photos/seed/6/600/400'},
+      {id:7,title:'Productivity Habits for Creatives',category:'Lifestyle',date:'2025-03-22',excerpt:'Routines that help keep creative energy steady.',image:'https://picsum.photos/seed/7/600/400'},
+      {id:8,title:'Cooking with Local Spices',category:'Food',date:'2025-02-28',excerpt:'Explore bold flavors using spices you can find locally.',image:'https://picsum.photos/seed/8/600/400'},
+      {id:9,title:'Design Systems: A Practical Intro',category:'Tech',date:'2025-01-16',excerpt:'Why design systems matter and how to start one.',image:'https://picsum.photos/seed/9/600/400'},
+      {id:10,title:'Hidden Beach Spots Near Dar',category:'Travel',date:'2024-12-02',excerpt:'Quiet sand and turquoise waters within a day trip.',image:'https://picsum.photos/seed/10/600/400'},
+      {id:11,title:'Keyboard Shortcuts That Actually Save Time',category:'Tech',date:'2024-11-11',excerpt:'Small habits with big productivity wins.',image:'https://picsum.photos/seed/11/600/400'},
+      {id:12,title:'Minimalist Wardrobe: What I Keep',category:'Lifestyle',date:'2024-10-05',excerpt:'How a small wardrobe reduces decision fatigue.',image:'https://picsum.photos/seed/12/600/400'},
+    ];
+
+    let currentPage = 1;
+    const postsPerPage = 6;
+    let currentCategory = 'All';
+    let searchTerm = '';
+
+    const postsGrid = document.getElementById('postsGrid');
+    const categoryFiltersEl = document.getElementById('categoryFilters');
+    const searchInput = document.getElementById('searchInput');
+    const paginationEl = document.getElementById('pagination');
+    const noResultsEl = document.getElementById('noResults');
+
+    function formatDate(d){
+      try{ const t = new Date(d); return t.toLocaleDateString(undefined,{year:'numeric',month:'short',day:'numeric'}); }catch(e){return d}
+    }
+
+    function uniqueCategories(){
+      const cats = Array.from(new Set(posts.map(p => p.category)));
+      return ['All', ...cats];
+    }
+
+    function renderCategories(){
+      const cats = uniqueCategories();
+      categoryFiltersEl.innerHTML = cats.map(cat => `
+        <button data-cat="${cat}" class="${cat===currentCategory? 'active':''}" aria-pressed="${cat===currentCategory}">${cat}</button>
+      `).join('');
+
+    
+      categoryFiltersEl.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', ()=>{
+          currentCategory = btn.dataset.cat;
+          currentPage = 1; 
+     
+          categoryFiltersEl.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          renderPosts();
+        });
+      });
+    }
+
+    function renderPosts(){
+      const q = searchTerm.trim().toLowerCase();
+      let filtered = posts.filter(p => {
+        const matchesCategory = (currentCategory === 'All') || p.category === currentCategory;
+        const matchesSearch = p.title.toLowerCase().includes(q);
+        return matchesCategory && matchesSearch;
+      });
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / postsPerPage));
+      if(currentPage > totalPages) currentPage = totalPages;
+
+      if(filtered.length === 0){
+        postsGrid.innerHTML = '';
+        paginationEl.innerHTML = '';
+        noResultsEl.style.display = 'block';
+        return;
+      } else {
+        noResultsEl.style.display = 'none';
+      }
+
+      const start = (currentPage - 1) * postsPerPage;
+      const pageItems = filtered.slice(start, start + postsPerPage);
+
+      postsGrid.innerHTML = pageItems.map(p => `
+        <article class="post-card">
+          <img class="post-image" src="${p.image}" alt="${p.title}" loading="lazy" />
+          <div class="post-body">
+            <div class="post-meta">
+              <div class="badge">${p.category}</div>
+              <div style="font-size:13px;color:var(--muted)">${formatDate(p.date)}</div>
+            </div>
+            <h3 class="post-title">${p.title}</h3>
+            <p class="post-excerpt">${p.excerpt}</p>
+            <div class="post-footer">
+              <a class="read-more" href="#" aria-label="Read more about ${p.title}">Read more →</a>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      const observer = new IntersectionObserver((entries)=>{
+        entries.forEach(entry => { if(entry.isIntersecting) entry.target.classList.add('reveal'); });
+      },{threshold:0.1});
+
+      postsGrid.querySelectorAll('.post-card').forEach(card => observer.observe(card));
+
+      renderPagination(totalPages);
+    }
+
+    function renderPagination(totalPages){
+      const buttons = [];
+      // prev
+      buttons.push(`<button class="page-btn" data-page="${Math.max(1,currentPage-1)}">Prev</button>`);
+
+      const maxVisible = 5;
+      let start = Math.max(1, currentPage - Math.floor(maxVisible/2));
+      let end = Math.min(totalPages, start + maxVisible - 1);
+      if(end - start < maxVisible - 1) start = Math.max(1, end - maxVisible + 1);
+
+      for(let p = start; p <= end; p++){
+        buttons.push(`<button class="page-btn ${p===currentPage? 'active':''}" data-page="${p}">${p}</button>`);
+      }
+
+      buttons.push(`<button class="page-btn" data-page="${Math.min(totalPages,currentPage+1)}">Next</button>`);
+
+      paginationEl.innerHTML = buttons.join('');
+
+      paginationEl.querySelectorAll('.page-btn').forEach(btn => {
+        btn.addEventListener('click', ()=>{
+          const newPage = Number(btn.dataset.page);
+          if(newPage === currentPage) return;
+          currentPage = newPage;
+          renderPosts();
+          window.scrollTo({top:120,behavior:'smooth'});
+        });
+      });
+    }
+
+
+    let searchTimeout = null;
+    searchInput.addEventListener('input', (e)=>{
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(()=>{
+        searchTerm = e.target.value;
+        currentPage = 1;
+        renderPosts();
+      }, 200);
+    });
+
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderCategories();
+    renderPosts();
+
+    categoryFiltersEl.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter' && e.target.matches('button')){
+        e.target.click();
+      }
+    });
+
+    window.Blog = {
+      posts, setPosts(newPosts){
+        posts.length = 0; newPosts.forEach(p=>posts.push(p));
+        renderCategories(); renderPosts();
+      }
+    };
+  </script>
+</body>
+</html>
